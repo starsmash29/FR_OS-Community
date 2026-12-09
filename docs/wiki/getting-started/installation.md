@@ -1,8 +1,7 @@
 # Installation
 
-> **Preview.** The installer image arrives with FR_OS 2.0.0-beta. This page
-> describes how it is built to work; details may change until the beta is
-> published, and the release notes win where they differ.
+> **Beta.** The current image is FR_OS 2.0.0-beta.1, a pre-release for
+> testing. Details may still change before 2.0.0.
 
 FR_OS ships as one hybrid ISO image for amd64. The same file boots from a
 USB stick or a disk, on BIOS and on UEFI machines, and in virtual
@@ -12,18 +11,52 @@ installation.
 
 ## 1. Download and verify
 
-Download the image, its checksum file and its signature from the
-[Releases](https://github.com/starsmash29/FR_OS-Community/releases) page.
-Always check the image before you write it: a firewall from a tampered
-image protects nobody.
+From the release's page (the current one is
+[v2.0.0-beta.1](https://github.com/starsmash29/FR_OS-Community/releases/tag/v2.0.0-beta.1)),
+download three files:
+
+| File | What |
+|---|---|
+| `FR_OS-2.0.0-beta.1-amd64.iso` | The installer image |
+| `SHA256SUMS` | The SHA-256 checksum of every file in the release |
+| `SHA256SUMS.sig` | The Ed25519 signature over `SHA256SUMS` |
+
+There is no separate checksum file per image: `SHA256SUMS` covers the
+ISO and the release tarball (`fr_os-2.0.0-beta.1-amd64.tar.gz`, which only
+the updater needs). Always check the image before you write it: a
+firewall from a tampered image protects nobody.
+
+**Check the signature**, with FR_OS's public release key
+[`release/keys/fros-release-2.pem`](../../../release/keys/fros-release-2.pem)
+from this repository (OpenSSL 3.0 or later):
 
 ```console
-$ sha256sum --check FR_OS-*.iso.sha256
-FR_OS-2.0.0-beta-amd64.iso: OK
+$ curl -fLO https://raw.githubusercontent.com/starsmash29/FR_OS-Community/main/release/keys/fros-release-2.pem
+$ openssl pkeyutl -verify -pubin -inkey fros-release-2.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig
+Signature Verified Successfully
 ```
 
-The release notes say how to verify the signature, and with which public
-key.
+The key's fingerprint (SHA-256 of its DER encoding) is
+`c6e5e3431ea104de0aef8e7d7350e71f1199eba85ded658662d1678eef6508d2`;
+`openssl pkey -pubin -in fros-release-2.pem -outform DER | sha256sum`
+prints it.
+
+**Then check the image** against the signed list. `--ignore-missing`
+skips the tarball if you didn't download it:
+
+```console
+$ sha256sum --check --ignore-missing SHA256SUMS
+FR_OS-2.0.0-beta.1-amd64.iso: OK
+```
+
+Don't write the image if either check fails.
+
+On Windows, PowerShell prints the image's checksum with
+`Get-FileHash .\FR_OS-2.0.0-beta.1-amd64.iso -Algorithm SHA256`; compare it
+with the ISO's line in `SHA256SUMS` (the case of the letters doesn't
+matter). The signature check runs with the `openssl.exe` that ships with
+Git for Windows (`C:\Program Files\Git\usr\bin\openssl.exe`), with the
+same arguments as above.
 
 ## 2. Write the image
 
@@ -31,7 +64,7 @@ key.
 
 ```console
 $ lsblk                          # find the stick, for example /dev/sdX
-$ sudo dd if=FR_OS-2.0.0-beta-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress
+$ sudo dd if=FR_OS-2.0.0-beta.1-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 On Windows or macOS, a raw image writer such as balenaEtcher or Rufus (in
@@ -43,7 +76,7 @@ size.
 
 **Virtual machine:** a VM boots best from a virtual disk, so that
 persistence works: write the ISO onto a virtual disk of 8 GB or more (for
-example `qemu-img convert -f raw -O qcow2 FR_OS-2.0.0-beta-amd64.iso fr_os.qcow2`
+example `qemu-img convert -f raw -O qcow2 FR_OS-2.0.0-beta.1-amd64.iso fr_os.qcow2`
 followed by `qemu-img resize fr_os.qcow2 8G`) and boot from it. Booting the
 ISO as a CD works too, but a CD is read-only, so nothing is kept across
 reboots unless you add a second disk for persistence (see below).
