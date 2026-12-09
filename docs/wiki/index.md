@@ -5,8 +5,8 @@ machines. This documentation covers FR_OS 2, the Go and Rust rewrite,
 from the first boot to the internals.
 
 > **Version.** These pages describe the code on `main`, which becomes
-> FR_OS 2.0.0 "Ivar". The first downloadable build is 2.0.0-beta. Where a
-> part is not finished yet, the page says so.
+> FR_OS 2.0.0 "Ivar". The first downloadable build is 2.0.0-beta.1, a
+> pre-release. Where a part is not finished yet, the page says so.
 
 ## Getting started
 

@@ -30,11 +30,11 @@
 
 ---
 
-> **Status: FR_OS 2.0.0 "Ivar" is in preparation.** This repository is the
-> Go and Rust rewrite of FR_OS. The firewall, the webUI, the privileged
-> helper and every sensor daemon are implemented and tested; the installer
-> image is being finished. The first downloadable build will be
-> **2.0.0-beta**. Until then you can build and test everything from source.
+> **Status: FR_OS 2.0.0 "Ivar" is in beta.** This repository is the
+> Go and Rust rewrite of FR_OS. The first downloadable build,
+> [**2.0.0-beta.1**](https://github.com/starsmash29/FR_OS-Community/releases/tag/v2.0.0-beta.1),
+> is a pre-release for testing; you can also build and test everything
+> from source.
 
 ## Why FR_OS?
 
@@ -199,9 +199,10 @@ IoT isolation), so a bug in a parser is not a path to root.
 filtering feature on). Native XDP depends on the network driver; FR_OS
 falls back to generic XDP where it is missing.
 
-**Install:** the 2.0.0-beta installer image will be published on the
-[Releases](https://github.com/starsmash29/FR_OS-Community/releases) page
-with its checksums and signature. Boot it, and first boot does the rest:
+**Install:** download the installer image from the
+[Releases](https://github.com/starsmash29/FR_OS-Community/releases) page,
+with `SHA256SUMS` and its signature `SHA256SUMS.sig`, and verify it as the
+installation guide shows. Boot it, and first boot does the rest:
 
 - it finds the WAN port by listening for the upstream network's DHCP
   server, and picks a LAN address that does not overlap it;
